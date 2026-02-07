@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { fabric } from 'fabric';
+import { useSession, signIn } from 'next-auth/react';
 import { Product, Slot } from '@/types/product';
 import { FabricCanvas } from './FabricCanvas';
 import { EditorPanel } from './EditorPanel';
@@ -17,7 +18,9 @@ interface EditorContainerProps {
 
 export function EditorContainer({ product, productName }: EditorContainerProps) {
   const { t } = useLanguage();
+  const { data: session } = useSession();
   const [slots, setSlots] = useState<Slot[]>([]);
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [fabricCanvases, setFabricCanvases] = useState<(fabric.Canvas | null)[]>([]);
   const [activeCanvas, setActiveCanvas] = useState<fabric.Canvas | null>(null);
   const [activeObject, setActiveObject] = useState<fabric.Object | null>(null);
@@ -186,6 +189,12 @@ export function EditorContainer({ product, productName }: EditorContainerProps) 
     platform: string;
     orderId: string;
   }) => {
+    // Check login before submit
+    if (!session?.user) {
+      setShowLoginModal(true);
+      return;
+    }
+
     setIsSubmitting(true);
     setStatusMessage(t.imgGen);
 
@@ -314,6 +323,18 @@ export function EditorContainer({ product, productName }: EditorContainerProps) 
         message={t.success}
         showCancel={false}
         confirmText={t.btnOk}
+      />
+
+      <Modal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        onConfirm={() => {
+          setShowLoginModal(false);
+          signIn('google');
+        }}
+        message={t.loginToSubmit}
+        confirmText={t.login}
+        cancelText={t.btnCancel}
       />
     </>
   );

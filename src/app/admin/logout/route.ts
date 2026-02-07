@@ -1,7 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { destroySession } from '@/lib/auth/session';
+import { signOut } from '@/lib/auth/auth';
 
-export async function GET(request: NextRequest) {
-  await destroySession();
-  return NextResponse.redirect(new URL('/admin/login', request.url));
+export async function GET() {
+  await signOut({ redirectTo: '/' });
 }

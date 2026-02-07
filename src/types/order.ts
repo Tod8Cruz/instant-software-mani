@@ -10,6 +10,15 @@ export interface Order {
   order_number?: string;
   product_name?: string;
   updated_at?: string;
+  user_id?: number;
+}
+
+export interface User {
+  id: number;
+  email: string;
+  name: string | null;
+  image: string | null;
+  created_at: string;
 }
 
 export interface OrderFormData {

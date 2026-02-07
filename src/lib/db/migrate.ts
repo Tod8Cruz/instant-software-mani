@@ -1,7 +1,9 @@
 /**
- * Database Migration Script
+ * Database Migration Runner
  *
- * This script creates the necessary database tables for the photo frame app.
+ * - migrations/ 디렉토리의 .sql 파일을 이름 순서대로 실행
+ * - _migrations 테이블에 실행된 파일명을 기록하여 중복 실행 방지
+ *
  * Run with: npm run db:migrate
  */
 
@@ -10,64 +12,87 @@ import postgres from 'postgres';
 import * as fs from 'fs';
 import * as path from 'path';
 
-// Load environment variables from .env.local
 config({ path: path.join(process.cwd(), '.env.local') });
 
-async function runMigration() {
+async function runMigrations() {
   if (!process.env.DATABASE_URL) {
     console.error('❌ DATABASE_URL environment variable is not set');
-    console.error('Please create a .env.local file with your Neon database URL');
     process.exit(1);
   }
-
-  console.log('🔄 Connecting to database...');
 
   const sql = postgres(process.env.DATABASE_URL);
 
   try {
-    // Read the schema file
-    const schemaPath = path.join(__dirname, 'schema.sql');
-    const schema = fs.readFileSync(schemaPath, 'utf-8');
+    console.log('🔄 Connecting to database...');
 
-    console.log('📋 Running migration...');
+    // 1) _migrations 테이블 생성 (최초 실행 시)
+    await sql`
+      CREATE TABLE IF NOT EXISTS _migrations (
+        id SERIAL PRIMARY KEY,
+        name TEXT UNIQUE NOT NULL,
+        executed_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `;
 
-    // Execute the entire schema file at once
-    // This properly handles PostgreSQL functions with $$ delimiters
-    try {
-      await sql.unsafe(schema);
-    } catch (error: any) {
-      // If table already exists, that's okay
-      if (error.code === '42P07') {
-        console.log('ℹ️  Table already exists, skipping...');
-      } else {
-        throw error;
-      }
+    // 2) 이미 실행된 마이그레이션 목록 조회
+    const executed = await sql<{ name: string }[]>`
+      SELECT name FROM _migrations ORDER BY name
+    `;
+    const executedSet = new Set(executed.map((r) => r.name));
+
+    // 3) migrations/ 디렉토리에서 .sql 파일 읽기 (이름순 정렬)
+    const migrationsDir = path.join(__dirname, 'migrations');
+    if (!fs.existsSync(migrationsDir)) {
+      console.log('⚠️  No migrations directory found');
+      return;
     }
 
-    console.log('✅ Migration completed successfully!');
+    const files = fs
+      .readdirSync(migrationsDir)
+      .filter((f) => f.endsWith('.sql'))
+      .sort();
 
-    // Verify tables were created
-    const tables = await sql`
+    if (files.length === 0) {
+      console.log('ℹ️  No migration files found');
+      return;
+    }
+
+    // 4) 미실행 마이그레이션 순서대로 실행
+    let applied = 0;
+    for (const file of files) {
+      if (executedSet.has(file)) {
+        console.log(`  ⏭  ${file} (already applied)`);
+        continue;
+      }
+
+      const filePath = path.join(migrationsDir, file);
+      const sqlContent = fs.readFileSync(filePath, 'utf-8');
+
+      console.log(`  ▶  ${file} ...`);
+
+      await sql.begin(async (tx) => {
+        await tx.unsafe(sqlContent);
+        await tx`INSERT INTO _migrations (name) VALUES (${file})`;
+      });
+
+      console.log(`  ✅ ${file}`);
+      applied++;
+    }
+
+    if (applied === 0) {
+      console.log('\n✅ Database is up to date');
+    } else {
+      console.log(`\n✅ Applied ${applied} migration(s)`);
+    }
+
+    // 5) 테이블 목록 확인
+    const tables = await sql<{ table_name: string }[]>`
       SELECT table_name
       FROM information_schema.tables
       WHERE table_schema = 'public'
-      AND table_name = 'results'
+      ORDER BY table_name
     `;
-
-    if (tables.length > 0) {
-      console.log('✅ Table "results" created successfully');
-    } else {
-      console.warn('⚠️  Table "results" not found after migration');
-    }
-
-    // Check indexes
-    const indexes = await sql`
-      SELECT indexname
-      FROM pg_indexes
-      WHERE tablename = 'results'
-    `;
-
-    console.log(`✅ Created ${indexes.length} indexes`);
+    console.log(`📋 Tables: ${tables.map((t) => t.table_name).join(', ')}`);
 
   } catch (error) {
     console.error('❌ Migration failed:', error);
@@ -78,5 +103,4 @@ async function runMigration() {
   }
 }
 
-// Run migration
-runMigration();
+runMigrations();

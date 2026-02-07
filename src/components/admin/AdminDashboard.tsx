@@ -199,7 +199,7 @@ export function AdminDashboard({ initialOrders }: AdminDashboardProps) {
       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', fontSize: '14px' }}>
         <thead>
           <tr>
-            <th style={{ borderBottom: '1px solid #eee', padding: '12px 10px', textAlign: 'left', background: '#f1f1f1', fontWeight: 600, color: '#333', width: '30px', textAlign: 'center' }}>
+            <th style={{ borderBottom: '1px solid #eee', padding: '12px 10px', textAlign: 'center', background: '#f1f1f1', fontWeight: 600, color: '#333', width: '30px' }}>
               <input
                 type="checkbox"
                 checked={selectedIds.length === filteredOrders.length && filteredOrders.length > 0}
@@ -229,7 +229,7 @@ export function AdminDashboard({ initialOrders }: AdminDashboardProps) {
               const isPending = (order.status || 'pending') === 'pending';
 
               return (
-                <tr key={order.id} style={{ ':hover': { background: '#fdfdfd' } }}>
+                <tr key={order.id}>
                   <td style={{ borderBottom: '1px solid #eee', padding: '12px 5px', textAlign: 'center' }}>
                     <input
                       type="checkbox"

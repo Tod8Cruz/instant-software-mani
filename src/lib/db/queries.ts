@@ -1,5 +1,42 @@
 import { sql } from './client';
-import { Order } from '@/types/order';
+import { Order, User } from '@/types/order';
+
+// ==================
+// User queries
+// ==================
+
+/**
+ * Create or update a user (upsert on email)
+ */
+export async function upsertUser(
+  email: string,
+  name: string | null,
+  image: string | null
+): Promise<User> {
+  const result = await sql<User[]>`
+    INSERT INTO users (email, name, image)
+    VALUES (${email}, ${name}, ${image})
+    ON CONFLICT (email) DO UPDATE SET
+      name = COALESCE(EXCLUDED.name, users.name),
+      image = COALESCE(EXCLUDED.image, users.image)
+    RETURNING *
+  `;
+  return result[0];
+}
+
+/**
+ * Get user by email
+ */
+export async function getUserByEmail(email: string): Promise<User | null> {
+  const result = await sql<User[]>`
+    SELECT * FROM users WHERE email = ${email}
+  `;
+  return result[0] || null;
+}
+
+// ==================
+// Order queries
+// ==================
 
 /**
  * Create a new order record
@@ -8,10 +45,11 @@ export async function createOrder(data: {
   orderId: string;
   side: string;
   r2Key: string;
+  userId?: number;
 }): Promise<Order> {
   const result = await sql<Order[]>`
-    INSERT INTO results (order_id, side, r2_key, created_at, status)
-    VALUES (${data.orderId}, ${data.side}, ${data.r2Key}, NOW(), 'pending')
+    INSERT INTO results (order_id, side, r2_key, created_at, status, user_id)
+    VALUES (${data.orderId}, ${data.side}, ${data.r2Key}, NOW(), 'pending', ${data.userId ?? null})
     RETURNING *
   `;
   return result[0];
@@ -37,6 +75,17 @@ export async function getOrders(
     SELECT * FROM results
     ORDER BY id DESC
     LIMIT ${limit}
+  `;
+}
+
+/**
+ * Get orders by user ID (for mypage)
+ */
+export async function getOrdersByUserId(userId: number): Promise<Order[]> {
+  return await sql<Order[]>`
+    SELECT * FROM results
+    WHERE user_id = ${userId}
+    ORDER BY id DESC
   `;
 }
 

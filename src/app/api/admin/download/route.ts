@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAuthenticated } from '@/lib/auth/session';
+import { auth } from '@/lib/auth/auth';
 import { getFromR2 } from '@/lib/storage/r2';
 
 export async function GET(request: NextRequest) {
   // Check authentication
-  if (!(await isAuthenticated())) {
+  const session = await auth();
+  if (!session?.user?.isAdmin) {
     return NextResponse.redirect(new URL('/admin/login', request.url));
   }
 

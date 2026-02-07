@@ -37,6 +37,18 @@ export interface Translation {
   footer: string;
   btnOk: string;
   btnCancel: string;
+  login: string;
+  logout: string;
+  mypage: string;
+  adminPage: string;
+  loginRequired: string;
+  loginToSubmit: string;
+  myOrders: string;
+  noOrders: string;
+  orderDate: string;
+  orderStatus: string;
+  statusPending: string;
+  statusCompleted: string;
 }
 
 export const TRANSLATIONS: Record<Language, Translation> = {
@@ -77,6 +89,18 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     footer: '마니연구소<br>COPYRIGHT ⓒMANI LABORATORY ALL RIGHTS RESERVED.<br>본 서비스는 개인 소장 목적으로만 이용 가능하며, 상업적 용도(연예인 사진 판매 등)의 제작은 불가합니다.<br>타인의 초상권 및 저작권을 침해하여 발생하는 모든 법적 책임은 주문자에게 있습니다.<br>제작이 완료된 원본 파일은 일정 기간 후 자동 파기됩니다.',
     btnOk: '확인',
     btnCancel: '취소',
+    login: '로그인',
+    logout: '로그아웃',
+    mypage: '마이페이지',
+    adminPage: '관리자',
+    loginRequired: '로그인이 필요합니다',
+    loginToSubmit: '주문을 제출하려면 Google 로그인이 필요합니다.',
+    myOrders: '내 주문 내역',
+    noOrders: '주문 내역이 없습니다.',
+    orderDate: '주문일',
+    orderStatus: '상태',
+    statusPending: '제작 중',
+    statusCompleted: '완료',
   },
   en: {
     orderInfo: 'Order Info',
@@ -115,6 +139,18 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     footer: 'MANI LABORATORY<br>COPYRIGHT ⓒMANI LABORATORY ALL RIGHTS RESERVED.<br>Personal use only. Commercial use is prohibited.<br>Users are responsible for copyright/portrait rights.<br>Files are auto-deleted after a period.',
     btnOk: 'OK',
     btnCancel: 'Cancel',
+    login: 'Login',
+    logout: 'Logout',
+    mypage: 'My Page',
+    adminPage: 'Admin',
+    loginRequired: 'Login Required',
+    loginToSubmit: 'Please sign in with Google to submit your order.',
+    myOrders: 'My Orders',
+    noOrders: 'No orders found.',
+    orderDate: 'Date',
+    orderStatus: 'Status',
+    statusPending: 'In Progress',
+    statusCompleted: 'Completed',
   },
   ja: {
     orderInfo: '注文情報',
@@ -153,5 +189,17 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     footer: 'マニ研究所<br>COPYRIGHT ⓒMANI LABORATORY ALL RIGHTS RESERVED.<br>個人所蔵目的のみ利用可能です。商用利用は不可です。<br>肖像権・著作権に関する責任は注文者にあります。<br>完了したファイルは一定期間後に自動削除されます。',
     btnOk: '確認',
     btnCancel: 'キャンセル',
+    login: 'ログイン',
+    logout: 'ログアウト',
+    mypage: 'マイページ',
+    adminPage: '管理者',
+    loginRequired: 'ログインが必要です',
+    loginToSubmit: '注文を送信するにはGoogleログインが必要です。',
+    myOrders: '注文履歴',
+    noOrders: '注文履歴がありません。',
+    orderDate: '注文日',
+    orderStatus: 'ステータス',
+    statusPending: '制作中',
+    statusCompleted: '完了',
   },
 };

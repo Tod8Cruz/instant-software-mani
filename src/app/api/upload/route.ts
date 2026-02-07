@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { uploadToR2 } from '@/lib/storage/r2';
-import { createOrder } from '@/lib/db/queries';
+import { createOrder, getUserByEmail } from '@/lib/db/queries';
+import { auth } from '@/lib/auth/auth';
 
 // Configure route to accept larger bodies (for base64 images)
 export const runtime = 'nodejs';
@@ -8,6 +9,18 @@ export const maxDuration = 60; // 60 seconds timeout
 
 export async function POST(request: NextRequest) {
   try {
+    // Check authentication
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { ok: false, error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
+    // Get user from DB
+    const user = await getUserByEmail(session.user.email);
+
     const body = await request.json();
     const { userName, platform, orderId, productName, imageBase64 } = body;
 
@@ -53,6 +66,7 @@ export async function POST(request: NextRequest) {
       orderId: combinedInfo,
       side: 'final',
       r2Key: key,
+      userId: user?.id,
     });
 
     return NextResponse.json({ ok: true, key }, { status: 200 });

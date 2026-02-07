@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAuthenticated } from '@/lib/auth/session';
+import { auth } from '@/lib/auth/auth';
 import { updateOrderStatus } from '@/lib/db/queries';
 
 export async function POST(request: NextRequest) {
   // Check authentication
-  if (!(await isAuthenticated())) {
+  const session = await auth();
+  if (!session?.user?.isAdmin) {
     return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
   }
 

@@ -1,26 +1,60 @@
+'use client';
+
+import { signIn } from 'next-auth/react';
+
 export default function AdminLoginPage() {
   return (
-    <html lang="ko">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width" />
-        <title>Admin Login</title>
-      </head>
-      <body style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', margin: 0, fontFamily: 'sans-serif', background: '#f4f4f4' }}>
-        <form method="POST" action="/api/auth/login" style={{ background: '#fff', padding: '30px', borderRadius: '8px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)', width: '300px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <h3 style={{ margin: 0 }}>관리자 로그인</h3>
-          <input
-            type="password"
-            name="password"
-            placeholder="비밀번호"
-            required
-            style={{ width: '100%', padding: '10px', boxSizing: 'border-box', border: '1px solid #ccc', borderRadius: '4px' }}
-          />
-          <button type="submit" style={{ width: '100%', padding: '10px', background: '#000', color: '#fff', border: 'none', cursor: 'pointer', borderRadius: '4px' }}>
-            로그인
-          </button>
-        </form>
-      </body>
-    </html>
+    <div style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      height: '100vh',
+      margin: 0,
+      fontFamily: 'sans-serif',
+      background: '#f4f4f4',
+    }}>
+      <div style={{
+        background: '#fff',
+        padding: '40px',
+        borderRadius: '12px',
+        boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+        width: '360px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '24px',
+      }}>
+        <h3 style={{ margin: 0, fontSize: '20px', fontWeight: 600 }}>관리자 로그인</h3>
+        <p style={{ margin: 0, color: '#666', fontSize: '14px', textAlign: 'center' }}>
+          관리자 Google 계정으로 로그인하세요
+        </p>
+        <button
+          onClick={() => signIn('google', { callbackUrl: '/admin' })}
+          style={{
+            width: '100%',
+            padding: '12px 16px',
+            background: '#000',
+            color: '#fff',
+            border: 'none',
+            cursor: 'pointer',
+            borderRadius: '8px',
+            fontSize: '15px',
+            fontWeight: 500,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '10px',
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18">
+            <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#fff"/>
+            <path d="M9.003 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009.003 18z" fill="#fff"/>
+            <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#fff"/>
+            <path d="M9.003 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.464.891 11.428 0 9.002 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9.003 3.58z" fill="#fff"/>
+          </svg>
+          Google로 관리자 로그인
+        </button>
+      </div>
+    </div>
   );
 }
