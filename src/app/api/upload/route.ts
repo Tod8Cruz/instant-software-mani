@@ -25,9 +25,9 @@ export async function POST(request: NextRequest) {
     const { userName, platform, orderId, productName, imageBase64 } = body;
 
     // Validate required fields
-    if (!orderId || !imageBase64) {
+    if (!imageBase64) {
       return NextResponse.json(
-        { ok: false, error: '필수 정보(주문번호, 이미지)가 누락되었습니다.' },
+        { ok: false, error: '이미지가 누락되었습니다.' },
         { status: 400 }
       );
     }
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(base64Data, 'base64');
 
     // Sanitize filename components (same as original)
-    const safeOrder = String(orderId).replace(/[^a-zA-Z0-9_-]/g, '');
+    const safeOrder = String(orderId || 'noorder').replace(/[^a-zA-Z0-9_-]/g, '') || 'noorder';
     const safeName = String(userName || 'NoName').replace(
       /[^a-zA-Z0-9가-힣_-]/g,
       ''
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     await uploadToR2(key, buffer, 'image/png');
 
     // Save to database
-    const combinedInfo = `${platform || '-'} | ${userName || '-'} | ${orderId} | ${productName || '-'}`;
+    const combinedInfo = `${platform || '-'} | ${userName || '-'} | ${orderId || '-'} | ${productName || '-'}`;
     await createOrder({
       orderId: combinedInfo,
       side: 'final',
