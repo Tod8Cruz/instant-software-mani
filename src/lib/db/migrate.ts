@@ -70,7 +70,7 @@ async function runMigrations() {
 
       console.log(`  ▶  ${file} ...`);
 
-      await sql.begin(async (tx) => {
+      await sql.begin(async (tx: any) => {
         await tx.unsafe(sqlContent);
         await tx`INSERT INTO _migrations (name) VALUES (${file})`;
       });

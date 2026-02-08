@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import Link from 'next/link';
 import { Order } from '@/types/order';
 
 interface AdminDashboardProps {
@@ -156,9 +157,14 @@ export function AdminDashboard({ initialOrders }: AdminDashboardProps) {
     <div style={{ padding: '20px', fontFamily: 'Inter, sans-serif', background: '#f9f9f9', maxWidth: '1200px', margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '2px solid #333', paddingBottom: '15px', flexWrap: 'wrap', gap: '10px' }}>
         <h2 style={{ margin: 0 }}>주문 관리</h2>
-        <a href="/admin/logout" style={{ fontSize: '13px', color: '#666', textDecoration: 'none', border: '1px solid #ddd', padding: '6px 12px', borderRadius: '4px', background: '#fff' }}>
-          로그아웃
-        </a>
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <Link href="/admin/products" style={{ fontSize: '13px', color: '#fff', textDecoration: 'none', padding: '6px 12px', borderRadius: '4px', background: '#7c3aed', fontWeight: 600 }}>
+            상품 관리
+          </Link>
+          <a href="/admin/logout" style={{ fontSize: '13px', color: '#666', textDecoration: 'none', border: '1px solid #ddd', padding: '6px 12px', borderRadius: '4px', background: '#fff' }}>
+            로그아웃
+          </a>
+        </div>
       </div>
 
       <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -261,7 +267,8 @@ export function AdminDashboard({ initialOrders }: AdminDashboardProps) {
                   </td>
                   <td style={{ borderBottom: '1px solid #eee', padding: '12px 10px' }}>
                     <a
-                      href={`/api/admin/download?key=${encodeURIComponent(order.r2_key || '')}&filename=${encodeURIComponent(`${order.created_at}_${parts[1]}_${parts[2]}.png`)}`}
+                      href={`/api/admin/download?key=${encodeURIComponent(order.r2_key || '')}&filename=${encodeURIComponent(`${formatKST(order.created_at).replace(/[:\s]/g, '_')}_${parts[1]}_${parts[2]}.png`)}`}
+                      suppressHydrationWarning
                       style={{ padding: '5px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 600, marginRight: '5px', background: '#0070f3', color: '#fff', textDecoration: 'none', display: 'inline-block' }}
                     >
                       다운

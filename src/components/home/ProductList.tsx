@@ -1,18 +1,21 @@
 'use client';
 
-import { PRODUCTS } from '@/constants/products';
-import { ProductId } from '@/types/product';
+import { Product } from '@/types/product';
 import { ProductCard } from './ProductCard';
 
-export function ProductList() {
+interface ProductListProps {
+  products: Product[];
+}
+
+export function ProductList({ products }: ProductListProps) {
   return (
     <div className="flex flex-wrap justify-center gap-[50px] w-full max-w-[1000px] py-5 md:gap-[15px] md:p-2.5 md:items-start">
-      {Object.entries(PRODUCTS).map(([id, product]) => (
+      {products.map((product) => (
         <div
-          key={id}
+          key={product.id}
           className="md:w-[calc(50%-15px)]"
         >
-          <ProductCard productId={id as ProductId} product={product} />
+          <ProductCard productId={product.id} product={product} />
         </div>
       ))}
     </div>

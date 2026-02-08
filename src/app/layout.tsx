@@ -5,7 +5,6 @@ import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
-import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
 import { KakaoButton } from '@/components/shared/KakaoButton';
 import { UserMenu } from '@/components/shared/UserMenu';
 
@@ -27,7 +26,6 @@ export default function RootLayout({
         <AuthProvider>
           <ThemeProvider>
             <LanguageProvider>
-              <LanguageSwitcher />
               <ThemeToggle />
               <UserMenu />
               {children}

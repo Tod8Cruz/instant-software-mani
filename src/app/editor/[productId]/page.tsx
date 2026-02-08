@@ -1,12 +1,7 @@
-'use client';
-
-import { use } from 'react';
 import { notFound } from 'next/navigation';
-import { PRODUCTS } from '@/constants/products';
-import { ProductId } from '@/types/product';
-import { EditorContainer } from '@/components/editor/EditorContainer';
-import { useLanguage } from '@/components/providers/LanguageProvider';
-import { useEffect } from 'react';
+import { getProductById } from '@/lib/db/product-queries';
+import { dbProductToProduct } from '@/types/product';
+import { EditorPageClient } from '@/components/editor/EditorPageClient';
 
 interface EditorPageProps {
   params: Promise<{
@@ -14,61 +9,15 @@ interface EditorPageProps {
   }>;
 }
 
-export default function EditorPage({ params }: EditorPageProps) {
-  const { productId } = use(params);
-  const { language } = useLanguage();
+export default async function EditorPage({ params }: EditorPageProps) {
+  const { productId } = await params;
 
-  // Prevent context menu and other user actions
-  useEffect(() => {
-    const preventContextMenu = (e: MouseEvent) => e.preventDefault();
-    const preventDragStart = (e: DragEvent) => e.preventDefault();
-    const preventSelectStart = (e: Event) => {
-      const target = e.target as HTMLElement;
-      if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
-        e.preventDefault();
-      }
-    };
-    const preventDevTools = (e: KeyboardEvent) => {
-      if (
-        e.keyCode === 123 || // F12
-        (e.ctrlKey && (e.key === 'u' || e.key === 'U' || e.key === 's' || e.key === 'p')) ||
-        (e.ctrlKey && e.shiftKey && e.keyCode === 'I'.charCodeAt(0))
-      ) {
-        e.preventDefault();
-        return false;
-      }
-    };
-
-    document.addEventListener('contextmenu', preventContextMenu);
-    document.addEventListener('dragstart', preventDragStart);
-    document.addEventListener('selectstart', preventSelectStart);
-    document.addEventListener('keydown', preventDevTools);
-
-    return () => {
-      document.removeEventListener('contextmenu', preventContextMenu);
-      document.removeEventListener('dragstart', preventDragStart);
-      document.removeEventListener('selectstart', preventSelectStart);
-      document.removeEventListener('keydown', preventDevTools);
-    };
-  }, []);
-
-  // Validate product ID
-  if (!(productId in PRODUCTS)) {
+  const dbProduct = await getProductById(productId);
+  if (!dbProduct || !dbProduct.is_active) {
     notFound();
   }
 
-  const product = PRODUCTS[productId as ProductId];
+  const product = dbProductToProduct(dbProduct);
 
-  // Get localized product name
-  const getProductName = () => {
-    if (language === 'en') return product.name_en;
-    if (language === 'ja') return product.name_ja;
-    return product.name;
-  };
-
-  return (
-    <div className="wrap">
-      <EditorContainer product={product} productName={getProductName()} />
-    </div>
-  );
+  return <EditorPageClient product={product} />;
 }

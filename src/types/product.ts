@@ -16,6 +16,7 @@ export interface Slot {
 }
 
 export interface Product {
+  id: string;
   name: string;
   name_en: string;
   name_ja: string;
@@ -28,14 +29,36 @@ export interface Product {
   slots?: Slot[];
 }
 
-export type ProductId =
-  | 'mini_long_4'
-  | 'mini_long_3'
-  | 'mini_long_2'
-  | 'mini_rect_4'
-  | 'mini_rect_3'
-  | 'mini_rect_2'
-  | 'mini_id_1'
-  | 'mini_polaroid_1';
+export interface DbProduct {
+  id: string;
+  name: string;
+  name_en: string;
+  name_ja: string;
+  image: string;
+  width: number;
+  height: number;
+  default_color: string;
+  type: 'repeat' | 'custom';
+  slot_config: SlotConfig | null;
+  slots: Slot[] | null;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
 
-export type ProductMap = Record<ProductId, Product>;
+export function dbProductToProduct(dbp: DbProduct): Product {
+  return {
+    id: dbp.id,
+    name: dbp.name,
+    name_en: dbp.name_en,
+    name_ja: dbp.name_ja,
+    image: dbp.image,
+    width: dbp.width,
+    height: dbp.height,
+    defaultColor: dbp.default_color,
+    type: dbp.type,
+    slotConfig: dbp.slot_config ?? undefined,
+    slots: dbp.slots ?? undefined,
+  };
+}

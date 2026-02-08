@@ -1,11 +1,11 @@
 'use client';
 
-import { Product, ProductId } from '@/types/product';
+import { Product } from '@/types/product';
 import { useLanguage } from '../providers/LanguageProvider';
 import { useRouter } from 'next/navigation';
 
 interface ProductCardProps {
-  productId: ProductId;
+  productId: string;
   product: Product;
 }
 
