@@ -9,6 +9,7 @@ interface FabricCanvasProps {
   index: number;
   onSelectionChange?: (canvas: fabric.Canvas, object: fabric.Object | null) => void;
   canvasRef?: (canvas: fabric.Canvas | null) => void;
+  onEmptyClick?: () => void;
 }
 
 export function FabricCanvas({
@@ -16,9 +17,16 @@ export function FabricCanvas({
   index,
   onSelectionChange,
   canvasRef,
+  onEmptyClick,
 }: FabricCanvasProps) {
   const canvasElRef = useRef<HTMLCanvasElement>(null);
   const fabricCanvasRef = useRef<fabric.Canvas | null>(null);
+
+  // Keep latest callbacks in refs to avoid stale closures
+  const onSelectionChangeRef = useRef(onSelectionChange);
+  onSelectionChangeRef.current = onSelectionChange;
+  const onEmptyClickRef = useRef(onEmptyClick);
+  onEmptyClickRef.current = onEmptyClick;
 
   useEffect(() => {
     if (!canvasElRef.current) return;
@@ -43,23 +51,36 @@ export function FabricCanvas({
       cornerStyle: 'circle',
     });
 
-    // Selection handlers
+    // Selection handlers — use refs so callback is always fresh
     canvas.on('selection:created', (e) => {
       if (e.selected && e.selected[0]) {
         e.selected[0].bringToFront();
-        onSelectionChange?.(canvas, e.selected[0]);
+        onSelectionChangeRef.current?.(canvas, e.selected[0]);
       }
     });
 
     canvas.on('selection:updated', (e) => {
       if (e.selected && e.selected[0]) {
         e.selected[0].bringToFront();
-        onSelectionChange?.(canvas, e.selected[0]);
+        onSelectionChangeRef.current?.(canvas, e.selected[0]);
       }
     });
 
     canvas.on('selection:cleared', () => {
-      onSelectionChange?.(canvas, null);
+      onSelectionChangeRef.current?.(canvas, null);
+    });
+
+    canvas.on('mouse:down', (e) => {
+      if (!e.target) {
+        onEmptyClickRef.current?.();
+      } else if (e.target === canvas.getActiveObject() && canvas.getObjects().length > 1) {
+        // Clicking the already-selected object: send it to back and select the one now on top
+        canvas.sendToBack(e.target);
+        const objects = canvas.getObjects();
+        const topObj = objects[objects.length - 1];
+        canvas.setActiveObject(topObj);
+        canvas.requestRenderAll();
+      }
     });
 
     fabricCanvasRef.current = canvas;
@@ -74,7 +95,7 @@ export function FabricCanvas({
 
   return (
     <div
-      className="absolute overflow-hidden bg-white"
+      className="absolute overflow-hidden bg-white cursor-pointer"
       style={{
         left: `${slot.x}px`,
         top: `${slot.y}px`,

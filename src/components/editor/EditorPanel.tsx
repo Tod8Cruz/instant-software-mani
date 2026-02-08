@@ -26,6 +26,7 @@ interface EditorPanelProps {
   onToggleHole: (show: boolean) => void;
   isSubmitting: boolean;
   statusMessage: string;
+  selectedFileName: string | null;
 }
 
 export function EditorPanel({
@@ -43,6 +44,7 @@ export function EditorPanel({
   onToggleHole,
   isSubmitting,
   statusMessage,
+  selectedFileName,
 }: EditorPanelProps) {
   const { t } = useLanguage();
   const [platform, setPlatform] = useState('자사몰');
@@ -135,6 +137,11 @@ export function EditorPanel({
             {t.clearAll}
           </button>
         </div>
+        {selectedFileName && (
+          <p className="mt-1 text-xs text-gray-500 truncate">
+            &quot;{selectedFileName}&quot; 선택됨
+          </p>
+        )}
 
         <label>{t.editTool}</label>
         <ToolBar

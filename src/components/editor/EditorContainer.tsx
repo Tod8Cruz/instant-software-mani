@@ -31,6 +31,8 @@ export function EditorContainer({ product, productName }: EditorContainerProps) 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const filmAreaRef = useRef<HTMLDivElement>(null);
+  const hiddenFileInputRef = useRef<HTMLInputElement>(null);
+  const targetCanvasIndexRef = useRef<number | null>(null);
 
   // Initialize slots on mount
   useEffect(() => {
@@ -62,6 +64,49 @@ export function EditorContainer({ product, productName }: EditorContainerProps) 
     setActiveObject(object);
   };
 
+  // Handle canvas empty area click - open file picker for that specific canvas
+  const handleCanvasEmptyClick = (index: number) => {
+    targetCanvasIndexRef.current = index;
+    hiddenFileInputRef.current?.click();
+  };
+
+  const handleHiddenFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+    const targetIndex = targetCanvasIndexRef.current;
+    const targetCanvas = targetIndex !== null ? fabricCanvases[targetIndex] : null;
+
+    Array.from(e.target.files).forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (!ev.target?.result || !targetCanvas) return;
+        fabric.Image.fromURL(ev.target.result as string, (img) => {
+          const scale = Math.max(
+            targetCanvas.width! / img.width!,
+            targetCanvas.height! / img.height!
+          ) * 1.02;
+
+          (img as any).fileName = file.name;
+          img.set({
+            scaleX: scale,
+            scaleY: scale,
+            left: Math.round(targetCanvas.width! / 2),
+            top: Math.round(targetCanvas.height! / 2),
+            originX: 'center',
+            originY: 'center',
+          });
+
+          targetCanvas.add(img);
+          targetCanvas.setActiveObject(img);
+          targetCanvas.requestRenderAll();
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    e.target.value = '';
+    targetCanvasIndexRef.current = null;
+  };
+
   // Handle file upload
   const handleFileUpload = (files: FileList) => {
     Array.from(files).forEach((file) => {
@@ -81,6 +126,7 @@ export function EditorContainer({ product, productName }: EditorContainerProps) 
           }
 
           if (targetCanvas) {
+            (img as any).fileName = file.name;
             const scale = Math.max(
               targetCanvas.width! / img.width!,
               targetCanvas.height! / img.height!
@@ -113,8 +159,18 @@ export function EditorContainer({ product, productName }: EditorContainerProps) 
     }
 
     activeCanvas.remove(activeObject);
-    activeCanvas.requestRenderAll();
-    setActiveObject(null);
+
+    // Auto-select the next remaining object
+    const remaining = activeCanvas.getObjects();
+    if (remaining.length > 0) {
+      const next = remaining[remaining.length - 1];
+      activeCanvas.setActiveObject(next);
+      activeCanvas.requestRenderAll();
+      setActiveObject(next);
+    } else {
+      activeCanvas.requestRenderAll();
+      setActiveObject(null);
+    }
   };
 
   // Clear all canvases
@@ -259,6 +315,7 @@ export function EditorContainer({ product, productName }: EditorContainerProps) 
   };
 
   const isGrayscale = activeObject && (activeObject as any).isGrayscale;
+  const selectedFileName: string | null = activeObject ? (activeObject as any).fileName ?? null : null;
 
   return (
     <>
@@ -292,6 +349,7 @@ export function EditorContainer({ product, productName }: EditorContainerProps) 
                 index={index}
                 onSelectionChange={handleSelectionChange}
                 canvasRef={handleCanvasRef(index)}
+                onEmptyClick={() => handleCanvasEmptyClick(index)}
               />
             ))}
           </div>
@@ -312,6 +370,7 @@ export function EditorContainer({ product, productName }: EditorContainerProps) 
             onToggleHole={setShowHole}
             isSubmitting={isSubmitting}
             statusMessage={statusMessage}
+            selectedFileName={selectedFileName}
           />
         </div>
       </div>
@@ -323,6 +382,15 @@ export function EditorContainer({ product, productName }: EditorContainerProps) 
         message={t.success}
         showCancel={false}
         confirmText={t.btnOk}
+      />
+
+      <input
+        ref={hiddenFileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={handleHiddenFileChange}
       />
 
       <Modal
