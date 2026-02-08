@@ -69,7 +69,7 @@ export function EditorPanel({
   };
 
   const handleSubmit = async () => {
-    if (!userName.trim() || !orderId.trim()) {
+    if (!userName.trim()) {
       alert(t.alertInfo);
       return;
     }
@@ -103,7 +103,7 @@ export function EditorPanel({
           placeholder={t.plhName}
         />
 
-        <label>{t.orderNo}</label>
+        <label>{t.orderNo} ({t.optional})</label>
         <input
           type="text"
           value={orderId}

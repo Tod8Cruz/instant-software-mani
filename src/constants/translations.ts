@@ -20,6 +20,7 @@ export interface Translation {
   gray: string;
   grayOn: string;
   rotate: string;
+  optional: string;
   alertInfo: string;
   alertSel: string;
   alertDel: string;
@@ -72,7 +73,8 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     gray: '흑백모드',
     grayOn: '흑백 ON',
     rotate: '회전 45°',
-    alertInfo: '필수 정보(성함, 주문번호)를\n모두 입력해주세요.',
+    optional: '선택',
+    alertInfo: '주문자 성함을 입력해주세요.',
     alertSel: '편집할 사진을 먼저 선택해주세요.',
     alertDel: '삭제할 사진을 클릭해서\n선택해주세요.',
     confirmClear: '모든 사진을 삭제하시겠습니까?',
@@ -122,7 +124,8 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     gray: 'B&W Mode',
     grayOn: 'B&W ON',
     rotate: 'Rotate 45°',
-    alertInfo: 'Please enter your Name and Order No.',
+    optional: 'Optional',
+    alertInfo: 'Please enter your name.',
     alertSel: 'Please select a photo first.',
     alertDel: 'Select a photo to delete.',
     confirmClear: 'Delete all photos?',
@@ -172,7 +175,8 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     gray: 'モノクロ',
     grayOn: 'モノクロ ON',
     rotate: '45度回転',
-    alertInfo: 'お名前と注文番号を入力してください。',
+    optional: '任意',
+    alertInfo: 'お名前を入力してください。',
     alertSel: '編集する写真を選択してください。',
     alertDel: '削除する写真を選択してください。',
     confirmClear: '全ての写真を削除しますか？',
